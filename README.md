@@ -7,13 +7,29 @@ The objective is to develop practical experience with infrastructure automation,
 ## Project status
 
 | Phase | Scope | Status |
-| --- | --- | --- |
+|---|---|---|
 | 1 | AWS infrastructure, private networking and server provisioning | Complete |
-| 2 | Rancher ecosystem deployment following Zack Brady's Rancher Effortless guide | Upcoming |
+| 2 | Rancher ecosystem deployment following Zack Brady's Rancher Effortless guide | In Progress |
 
 ### Phase 2 — Rancher ecosystem deployment
 
-Follow [Zack Brady's Rancher Effortless tutorial](https://github.com/zackbradys/rancher-effortless) on the three Rocky Linux servers provisioned in Phase 1. The planned scope includes RKE2, Helm, cert-manager, Rancher Manager, Longhorn and NeuVector. Document any AWS-specific adaptations and validate each component as it is installed.
+Following [Zack Brady's Rancher Effortless tutorial](https://github.com/zackbradys/rancher-effortless) on the three Rocky Linux servers provisioned in Phase 1.
+
+Completed:
+
+- Three-node RKE2 Kubernetes cluster
+- Centralized kubectl and Helm administration
+- Cert-manager and Rancher Manager deployment
+- Private browser access through SSH SOCKS5 tunneling
+- Dedicated EBS storage configuration
+- Longhorn distributed storage deployment
+
+Remaining:
+
+- Persistent volume provisioning and replication testing
+- NeuVector deployment and validation
+
+[View Phase 2 implementation and screenshots](docs/phase-02-rancher-deployment.md)
 
 ### Potential future enhancements
 
