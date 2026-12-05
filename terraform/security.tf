@@ -45,3 +45,24 @@ resource "aws_vpc_security_group_egress_rule" "outbound" {
   cidr_ipv4         = "0.0.0.0/0"
   ip_protocol       = "-1"
 }
+
+# Allow Kubernetes API access from the administration jump host.
+resource "aws_vpc_security_group_ingress_rule" "kubernetes_api" {
+  security_group_id = aws_security_group.rancher.id
+  description       = "Kubernetes API access from jump host"
+  cidr_ipv4         = var.jump_host_cidr
+  from_port         = 6443
+  to_port           = 6443
+  ip_protocol       = "tcp"
+}
+
+# Allow private HTTPS access to the Rancher UI
+# exclusively from the administration jump host.
+resource "aws_vpc_security_group_ingress_rule" "rancher_https" {
+  security_group_id = aws_security_group.rancher.id
+  description       = "Rancher HTTPS access from jump host"
+  cidr_ipv4         = var.jump_host_cidr
+  from_port         = 443
+  to_port           = 443
+  ip_protocol       = "tcp"
+}
