@@ -32,7 +32,7 @@ These are optional extensions, not additional project phases or completed milest
 
 Three EC2 instances run in private subnets across two Availability Zones in `us-east-1`. The existing NAT instance provides outbound internet access, while VPC peering enables private administrative access from an existing jump host in the default VPC. None of the cluster nodes requires a public IP address.
 
-![AWS Architecture Overview](docs/images/Rancher Lab VPC Peering Architecture.png)
+![AWS Architecture Overview](docs/images/Rancher%20Lab%20VPC%20Peering%20Architecture.png)
 
 Each node uses Rocky Linux 9.9 and an `m7i-flex.large` instance with 2 vCPUs, 8 GiB RAM, an encrypted 50 GiB gp3 root disk and an additional encrypted 50 GiB gp3 disk reserved for Longhorn.
 
