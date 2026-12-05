@@ -1,0 +1,2 @@
+# Replace with your jump host's private IP address.
+jump_host_cidr = "192.168.1.10/32"
