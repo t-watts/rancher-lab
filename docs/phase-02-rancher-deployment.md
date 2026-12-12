@@ -159,6 +159,103 @@ Confirmed that all three Kubernetes nodes returned to Ready status, the volume r
 
 This test demonstrated storage fault tolerance, continued data availability during a single storage node outage, and automatic replica recovery.
 
+## NeuVector Deployment
+
+Deployed NeuVector v5.7.0 using Helm chart 2.12.0.
+
+- Single controller and vulnerability scanner.
+- Enforcers on all three RKE2 nodes.
+- 1 GiB Longhorn-backed PVC.
+- ClusterIP management service.
+- Rancher SSO integration.
+
+Helm configuration: [values.yaml](../helm/neuvector/values.yaml)
+
+### Deployment and Troubleshooting
+
+| Issue | Resolution |
+|---|---|
+| Rancher SSO disabled | Enabled SSO in Helm values |
+| PVC Multi-Attach error | Changed controller strategy to Recreate |
+| Internal DNS failure | Created an internal ingress service and CoreDNS rewrite |
+| Insufficient CPU for CoreDNS Helm job | Relocated Metrics Server to a worker node |
+
+Used Stern to troubleshoot controller logs and identify the DNS resolution issue. Verified Rancher SSO access and connectivity across all three nodes.
+
+![NeuVector nodes](images/neuvector-nodes-19.png)
+
+### Host Vulnerability Scanning
+
+Performed manual vulnerability scans against all three Rocky Linux nodes.
+
+![Initial vulnerability scan](images/neuvector-node-vulnerability-scan-20.png)
+
+Established a baseline and selected rke2-wk-02 for security patching.
+
+![Vulnerability baseline](images/neuvector-node-scan-baseline-21.png)
+
+### Node Maintenance and Patching
+
+Verified Longhorn volume health, workload placement and PodDisruptionBudgets before performing node maintenance.
+
+```bash
+kubectl cordon rke2-wk-02
+kubectl drain rke2-wk-02 --ignore-daemonsets --delete-emptydir-data --timeout=5m
+```
+
+NeuVector workloads successfully migrated to worker 01. Both Longhorn volumes remained operational with two healthy replicas.
+
+![Node maintenance](images/neuvector-node-maintenance-22.png)
+
+Applied security updates and rebooted the node.
+
+```bash
+sudo dnf upgrade --security -y
+sudo reboot
+```
+
+Verified node readiness and restored scheduling.
+
+```bash
+kubectl uncordon rke2-wk-02
+```
+
+Longhorn automatically rebuilt the missing replicas, returning both volumes to a healthy state.
+
+![Post-maintenance recovery](images/neuvector-post-maintenance-recovery-23.png)
+
+### Post-Patch Validation
+
+Rescanned worker 02 to validate security patching.
+
+![Post-patch scan](images/neuvector-post-patch-scan-24.png)
+
+Remaining kernel findings were associated with the previous installed kernel.
+
+```bash
+uname -r
+rpm -q kernel
+sudo grubby --default-kernel
+```
+
+Confirmed the running and default boot kernel were updated to `5.14.0-741.33.1.el9_9.x86_64`. Retained the previous kernel for rollback.
+
+![Kernel validation](images/neuvector-kernel-validation-25.png)
+
+### Remediation Results
+
+| Node | Critical | High | Medium | Total |
+|---|---:|---:|---:|---:|
+| rke2-cp-01 | 2 | 12 | 7 | 21 |
+| rke2-wk-01 | 2 | 12 | 7 | 21 |
+| rke2-wk-02 (Patched) | 1 | 5 | 2 | 8 |
+
+Worker 02 reported 61.9% fewer medium-to-critical vulnerability
+findings compared with the unpatched nodes.
+
+![Final remediation comparison](images/neuvector-node-remediation-comparison-26.png)
+
+NeuVector remains in Discover mode. Active security policy enforcement was outside the scope of this lab.
 
 ## AWS-Specific Adaptations
 

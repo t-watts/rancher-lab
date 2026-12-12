@@ -1,0 +1,30 @@
+global:
+  cattle:
+    url: https://rancher.lab/
+
+rbac: true
+
+controller:
+  replicas: 1
+  strategy:
+    type: Recreate
+    rollingUpdate: null
+  ranchersso:
+    enabled: true
+  pvc:
+    enabled: true
+    accessModes:
+      - ReadWriteOnce
+    storageClass: longhorn
+    capacity: 1Gi
+
+manager:
+  svc:
+    type: ClusterIP
+
+cve:
+  scanner:
+    replicas: 1
+
+enforcer:
+  enabled: true
