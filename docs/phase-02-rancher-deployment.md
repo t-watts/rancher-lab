@@ -137,6 +137,29 @@ Verified that the original data and timestamp remained intact after the volume w
 
 This test demonstrated dynamic storage provisioning, automatic volume attachment, distributed storage replication and data persistence independent of the application pod lifecycle.
 
+### Storage Fault Tolerance and Recovery
+
+Performed a controlled storage node outage by stopping the rke2-wk-02 EC2 instance without draining the Kubernetes node.
+
+Longhorn detected the unavailable replica and transitioned the volume from Healthy to Degraded while maintaining an active attachment to rke2-wk-01.
+
+![Degraded Longhorn volume](images/longhorn-degraded-volume-14.png)
+
+Verified that the application could continue reading existing data and writing new data while operating with only two healthy replicas.
+
+![Data access during storage node failure](images/longhorn-degraded-data-access-15.png)
+
+Restarted the failed EC2 instance and observed Longhorn automatically recover the failed replica without manual storage intervention.
+
+![Longhorn replica recovery](images/longhorn-replica-recovery-16.png)
+
+Confirmed that all three Kubernetes nodes returned to Ready status, the volume returned to Healthy, and data written both before and during the outage remained intact.
+
+![Post-recovery data validation](images/longhorn-post-recovery-validation-17.png)
+
+This test demonstrated storage fault tolerance, continued data availability during a single storage node outage, and automatic replica recovery.
+
+
 ## AWS-Specific Adaptations
 
 - AWS EC2 and Terraform used in place of Harvester.
