@@ -8,41 +8,22 @@ The objective is to develop practical experience with infrastructure automation,
 
 | Phase | Scope | Status |
 |---|---|---|
-| 1 | AWS infrastructure, private networking and server provisioning | Complete |
-| 2 | Rancher ecosystem deployment following Zack Brady's Rancher Effortless guide | In Progress |
+| 1 | AWS infrastructure and server provisioning | Complete |
+| 2 | Rancher ecosystem deployment and validation | Complete |
 
 ### Phase 2 — Rancher ecosystem deployment
 
-Following [Zack Brady's Rancher Effortless tutorial](https://github.com/zackbradys/rancher-effortless) on the three Rocky Linux servers provisioned in Phase 1.
-
-Completed:
-
-- Three-node RKE2 Kubernetes cluster
-- Centralized kubectl and Helm administration
-- Cert-manager and Rancher Manager deployment
-- Private browser access through SSH SOCKS5 tunneling
-- Dedicated EBS storage configuration
-- Longhorn distributed storage deployment
-
-Remaining:
-
-- Persistent volume provisioning and replication testing
-- NeuVector deployment and validation
+- Three-node RKE2 cluster with private administrative access.
+- Rancher Manager and cert-manager deployment.
+- Longhorn distributed storage and persistence testing.
+- Worker node failure and automatic replica recovery.
+- NeuVector deployment and Rancher SSO integration.
+- CoreDNS and Kubernetes scheduling troubleshooting.
+- Host vulnerability scanning and security remediation.
+- Controlled node drain, patching and recovery.
+- 61.9% fewer medium-to-critical vulnerability findings on the patched worker compared with unpatched nodes.
 
 [View Phase 2 implementation and screenshots](docs/phase-02-rancher-deployment.md)
-
-### Potential future enhancements
-
-After completing the tutorial, possible extensions include:
-
-- Convert the single-control-plane topology to a highly available RKE2 cluster and test node failure and recovery.
-- Automate operating system preparation and cluster installation with Ansible or cloud-init.
-- Explore Longhorn replication, snapshots, backup and restore.
-- Provision and manage a downstream Kubernetes cluster through Rancher Manager.
-- Explore GitOps with Rancher Fleet and Harvester integration.
-- Refine network security rules and add monitoring and alerting.
-
-These are optional extensions, not additional project phases or completed milestones.
 
 ## Architecture
 
@@ -52,20 +33,18 @@ Three EC2 instances run in private subnets across two Availability Zones in `us-
 
 Each node uses Rocky Linux 9.9 and an `m7i-flex.large` instance with 2 vCPUs, 8 GiB RAM, an encrypted 50 GiB gp3 root disk and an additional encrypted 50 GiB gp3 disk reserved for Longhorn.
 
-| Node | Intended role | Availability Zone |
+| Node | Role | Availability Zone |
 | --- | --- | --- |
 | `rke2-cp-01` | Control plane | us-east-1a |
 | `rke2-wk-01` | Worker | us-east-1a |
 | `rke2-wk-02` | Worker | us-east-1b |
-
-The initial topology is not a highly available Kubernetes control plane. The node roles are planned; Kubernetes has not yet been installed.
 
 ## Technology stack
 
 - **AWS:** EC2, VPC, VPC peering, security groups, NAT instance and EBS.
 - **Infrastructure as code:** Terraform and the AWS provider.
 - **Operating system:** Rocky Linux 9.
-- **Planned platform:** RKE2, Helm, cert-manager, Rancher Manager, Longhorn and NeuVector.
+- **Platform:** RKE2, Helm, cert-manager, Rancher Manager, Longhorn and NeuVector.
 
 ## Deployment prerequisites
 
@@ -107,9 +86,10 @@ Review the plan before applying. Start the existing NAT instance if it is stoppe
 ## Engineering documentation
 
 - [Phase 1 — AWS infrastructure deployment and validation](docs/phase-01-aws-infrastructure.md)
+- [Phase 2 — Rancher ecosystem deployment and validation](docs/phase-02-rancher-deployment.md)
 
 ## Acknowledgments
 
-This project is inspired by [Rancher Effortless](https://github.com/zackbradys/rancher-effortless), created by Zack Brady. His guide provides the foundation for the planned Rancher ecosystem deployment. This lab adapts that approach to AWS and adds Terraform provisioning, private networking, troubleshooting and infrastructure validation.
+This project is inspired by [Rancher Effortless](https://github.com/zackbradys/rancher-effortless), created by Zack Brady. His guide provides the foundation for the Rancher ecosystem deployment. This lab adapts that approach to AWS and adds Terraform provisioning, private networking, troubleshooting and infrastructure validation.
 
 Credit for the original guide belongs to Zack Brady.
