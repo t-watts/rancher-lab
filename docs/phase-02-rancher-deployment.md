@@ -105,6 +105,38 @@ Verified that all three Longhorn nodes were ready and schedulable, and that Long
 
 ![Longhorn storage nodes](images/longhorn-nodes-10.png)
 
+### Persistent Storage Validation
+
+Created a dedicated test namespace and deployed a 1 GiB PersistentVolumeClaim using the Longhorn StorageClass.
+
+Verified dynamic provisioning of the PersistentVolume and its corresponding Longhorn volume through the CSI provisioner.
+
+Deployed a BusyBox test pod with the persistent volume mounted at `/data`.
+
+### Volume Replication
+
+Verified that the volume was attached to rke2-wk-01 and maintained three healthy replicas distributed across the cluster:
+
+- rke2-cp-01
+- rke2-wk-01
+- rke2-wk-02
+
+![Longhorn volume replication](images/longhorn-volume-replicas-11.png)
+
+### Data Persistence Testing
+
+Wrote test data and a timestamp to the mounted Longhorn volume from within the BusyBox container.
+
+![Writing persistent data](images/longhorn-write-data-12.png)
+
+Deleted and recreated the test pod while preserving the PersistentVolumeClaim.
+
+Verified that the original data and timestamp remained intact after the volume was reattached to the newly created pod.
+
+![Data persistence validation](images/longhorn-data-persistence-13.png)
+
+This test demonstrated dynamic storage provisioning, automatic volume attachment, distributed storage replication and data persistence independent of the application pod lifecycle.
+
 ## AWS-Specific Adaptations
 
 - AWS EC2 and Terraform used in place of Harvester.
@@ -112,21 +144,6 @@ Verified that all three Longhorn nodes were ready and schedulable, and that Long
 - Dedicated encrypted EBS volumes used for Longhorn storage.
 - Private Kubernetes API and Rancher HTTPS access restricted to the jump host.
 - SSH SOCKS5 tunneling used for browser access without publicly exposing Rancher.
-
-## Current Progress
-
-- [x] Rocky Linux node preparation
-- [x] Three-node RKE2 cluster deployment
-- [x] Centralized kubectl and Helm administration
-- [x] Cert-manager deployment
-- [x] Rancher Manager deployment
-- [x] Private browser access
-- [x] Rancher cluster health validation
-- [x] Dedicated Longhorn storage preparation
-- [x] Longhorn deployment and node validation
-- [ ] Persistent volume provisioning and testing
-- [ ] Longhorn replication and data persistence validation
-- [ ] NeuVector deployment and validation
 
 ## Lab Limitations
 
